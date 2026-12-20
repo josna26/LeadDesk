@@ -5,7 +5,7 @@ const {
   getSession,
 } = require("../controllers/authController");
 
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 const router = express.Router();
 
