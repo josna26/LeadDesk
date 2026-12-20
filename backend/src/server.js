@@ -8,8 +8,10 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const connectDB = require("./config/db");
-const healthRoutes = require("./routes/healthRoutes");
 const errorHandler = require("./middleware/errorHandler");
+
+const healthRoutes = require("./routes/healthRoutes");
+const leadRoutes = require("./routes/leadRoutes");
 
 const app = express();
 
@@ -26,6 +28,8 @@ app.use(express.json({ limit: "10kb" }));
 
 // Health check
 app.use("/api/health", healthRoutes);
+
+app.use("/api/leads", leadRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
