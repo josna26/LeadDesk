@@ -10,6 +10,7 @@ const healthRoutes = require("./routes/healthRoutes");
 const leadRoutes = require("./routes/leadRoutes");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const cronRoutes = require("./routes/cronRoutes");
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/leads", leadRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/cron", cronRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

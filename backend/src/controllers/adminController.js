@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Lead = require("../models/Lead");
+const sendQualifiedLeadWebhook = require("../utils/qualifiedWebhook");
 
 const VALID_STATUSES = ["new", "contacted", "qualified", "lost"];
 
@@ -119,6 +120,12 @@ const updateLeadStatus = async (req, res, next) => {
     });
 
     await lead.save();
+
+    if (status === "qualified") {
+      sendQualifiedLeadWebhook(lead).catch((error) => {
+        console.error("Qualified-lead webhook error:", error.message);
+      });
+    }
 
     return res.status(200).json({
       success: true,
