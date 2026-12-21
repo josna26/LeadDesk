@@ -459,3 +459,36 @@
     padding: 9px;
   }
 }
+
+.dashboard-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.export-button {
+    background: #173f35;
+    color: #ffffff;
+    border-color: #173f35;
+}
+
+.export-button:hover:not(:disabled) {
+    background: #245748;
+    border-color: #245748;
+}
+
+.export-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .dashboard-heading-actions {
+        width: 100%;
+    }
+
+    .dashboard-heading-actions button {
+        flex: 1;
+        justify-content: center;
+    }
+}

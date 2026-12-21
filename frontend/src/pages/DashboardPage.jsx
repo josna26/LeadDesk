@@ -10,6 +10,7 @@ import {
     CircleDollarSign,
     Filter,
     Inbox,
+    Download
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -52,6 +53,8 @@ function DashboardPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [totalEnquiries, setTotalEnquiries] = useState(0);
     const [filteredTotal, setFilteredTotal] = useState(0);
+
+    const [exporting, setExporting] = useState(false);
 
     const fetchLeads = useCallback(async () => {
         setLoading(true);
@@ -154,6 +157,61 @@ function DashboardPage() {
         }
     };
 
+    const handleExport = async () => {
+        setExporting(true);
+
+        try {
+            const response = await api.get("/admin/leads/export.csv", {
+                params: {
+                    search,
+                    budget,
+                    status,
+                },
+                responseType: "blob",
+            });
+
+            const url = window.URL.createObjectURL(response.data);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = `leaddesk-leads-${new Date()
+                .toISOString()
+                .slice(0, 10)}.csv`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+
+            toast.success("CSV exported successfully.");
+        } catch (error) {
+            let message = "Unable to export enquiries.";
+
+            if (error.response?.data instanceof Blob) {
+                try {
+                    const errorText = await error.response.data.text();
+                    const errorData = JSON.parse(errorText);
+                    message = errorData.message || message;
+                } catch {
+                    // Keep the default error message.
+                }
+            } else {
+                message = error.response?.data?.message || message;
+            }
+
+            if (error.response?.status === 401) {
+                toast.error("Your session has expired. Please log in again.");
+                navigate("/admin/login", { replace: true });
+                return;
+            }
+
+            toast.error(message);
+        } finally {
+            setExporting(false);
+        }
+    };
+
     const clearFilters = () => {
         setSearchInput("");
         setSearch("");
@@ -187,14 +245,28 @@ function DashboardPage() {
                         <p>Manage and keep track of incoming project enquiries.</p>
                     </div>
 
-                    <button
-                        className="refresh-button"
-                        onClick={fetchLeads}
-                        disabled={loading}
-                    >
-                        <RefreshCw size={16} className={loading ? "refresh-spin" : ""} />
-                        Refresh
-                    </button>
+                    <div className="dashboard-heading-actions">
+                        <button
+                            className="refresh-button"
+                            onClick={fetchLeads}
+                            disabled={loading}
+                        >
+                            <RefreshCw
+                                size={16}
+                                className={loading ? "refresh-spin" : ""}
+                            />
+                            Refresh
+                        </button>
+
+                        <button
+                            className="refresh-button export-button"
+                            onClick={handleExport}
+                            disabled={exporting}
+                        >
+                            <Download size={16} />
+                            {exporting ? "Exporting..." : "Export CSV"}
+                        </button>
+                    </div>
                 </section>
 
                 <section className="overview-card">
